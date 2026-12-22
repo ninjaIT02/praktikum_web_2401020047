@@ -18,6 +18,7 @@ class PermintaanController extends Controller
     {
         $user = $request->user();
 
+        // Cek peran di server: admin melihat semua permintaan, pemohon hanya melihat miliknya sendiri.
         if ($user->isAdmin()) {
             $permintaans = Permintaan::query()
                 ->with(['user', 'jadwal'])
@@ -40,15 +41,18 @@ class PermintaanController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Tolak di server jika admin mencoba membuat permintaan (khusus pemohon).
         if ($request->user()->isAdmin()) {
             abort(403, 'Admin tidak dapat membuat permintaan konsultasi.');
         }
 
+        // Validasi di server agar jadwal harus ada di database dan catatan tidak kosong/melebihi 200 karakter.
         $validated = $request->validate([
             'jadwal_id' => ['required', 'integer', 'exists:jadwals,id'],
             'catatan' => ['required', 'string', 'max:200'],
         ]);
 
+        // Tetapkan user_id, kode, dan status awal 'menunggu' di server agar tidak bisa dimanipulasi dari form.
         Permintaan::query()->create([
             'kode' => KodeHelper::generatePermintaanKode(),
             'user_id' => $request->user()->id,
@@ -70,6 +74,7 @@ class PermintaanController extends Controller
     {
         $user = $request->user();
 
+        // Cek pemilik di server: pemohon lain dilarang melihat detail milik orang lain agar data tidak bocor.
         if (! $user->isAdmin() && $permintaan->user_id !== $user->id) {
             abort(403, 'Anda tidak berhak mengakses permintaan ini.');
         }
@@ -86,10 +91,12 @@ class PermintaanController extends Controller
     {
         $user = $request->user();
 
+        // Cek peran dan pemilik: hanya pemohon pemilik permintaan yang boleh membatalkan.
         if ($user->isAdmin() || $permintaan->user_id !== $user->id) {
             abort(403, 'Anda tidak berhak membatalkan permintaan ini.');
         }
 
+        // Larang pembatalan jika status sudah final (disetujui/ditolak) agar riwayat putusan terjaga.
         if (! $permintaan->isMenunggu()) {
             abort(403, 'Hanya permintaan berstatus menunggu yang dapat dibatalkan.');
         }
@@ -106,14 +113,17 @@ class PermintaanController extends Controller
      */
     public function putusan(Request $request, Permintaan $permintaan): RedirectResponse
     {
+        // Cek peran admin di server agar pemohon tidak bisa menyetujui/menolak permintaan.
         if (! $request->user()->isAdmin()) {
             abort(403, 'Hanya admin yang dapat memproses putusan.');
         }
 
+        // Larang putusan ulang jika status sudah final (disetujui/ditolak) demi integritas keputusan.
         if (! $permintaan->isMenunggu()) {
             abort(403, 'Permintaan dengan status final tidak dapat diproses ulang.');
         }
 
+        // Validasi pilihan aksi dan catatan_admin wajib diisi maksimal 200 karakter.
         $validated = $request->validate([
             'aksi' => ['required', 'in:disetujui,ditolak'],
             'catatan_admin' => ['required', 'string', 'max:200'],

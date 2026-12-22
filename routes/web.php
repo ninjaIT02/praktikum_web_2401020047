@@ -10,11 +10,13 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
+// Hanya tamu (belum login) yang boleh mengakses halaman dan proses login.
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 });
 
+// Semua rute permintaan dan logout wajib login agar identitas user terverifikasi di server.
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 

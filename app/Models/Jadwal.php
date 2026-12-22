@@ -13,7 +13,7 @@ class Jadwal extends Model
     ];
 
     /**
-     * Daftar permintaan konsultasi pada jadwal ini.
+     * Relasi one-to-many: satu jadwal dapat dipilih oleh banyak permintaan konsultasi.
      */
     public function permintaans(): HasMany
     {

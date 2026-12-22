@@ -19,7 +19,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Permintaan konsultasi yang dimiliki oleh user.
+     * Relasi one-to-many: satu pemohon dapat memiliki banyak permintaan konsultasi.
      */
     public function permintaans(): HasMany
     {
@@ -27,7 +27,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Cek apakah user berperan sebagai admin.
+     * Cek peran admin di server untuk membatasi hak akses dasbor dan putusan.
      */
     public function isAdmin(): bool
     {

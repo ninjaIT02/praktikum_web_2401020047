@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+    {{-- Form pengajuan hanya ditampilkan untuk pemohon; otorisasi tetap dicek ulang di server --}}
     @if (! auth()->user()->isAdmin())
         <h2>Buat Permintaan Konsultasi Baru</h2>
         <form method="POST" action="{{ route('permintaan.store') }}">
@@ -54,6 +55,7 @@
                             <td>{{ $item->user->name }}</td>
                         @endif
                         <td>{{ $item->jadwal->kode }} - {{ $item->jadwal->nama }}</td>
+                        {{-- Gunakan {{ }} agar tag HTML pada catatan di-escape sebagai teks aman --}}
                         <td>{{ $item->catatan }}</td>
                         <td>{{ $item->status }}</td>
                         <td>{{ $item->catatan_admin ?? '-' }}</td>

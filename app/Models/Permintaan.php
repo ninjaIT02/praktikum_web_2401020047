@@ -21,7 +21,7 @@ class Permintaan extends Model
     ];
 
     /**
-     * Pemohon yang mengajukan permintaan.
+     * Relasi many-to-one: setiap permintaan dimiliki oleh satu user pemohon.
      */
     public function user(): BelongsTo
     {
@@ -29,7 +29,7 @@ class Permintaan extends Model
     }
 
     /**
-     * Jadwal konsultasi yang dipilih.
+     * Relasi many-to-one: setiap permintaan merujuk pada satu jadwal konsultasi.
      */
     public function jadwal(): BelongsTo
     {

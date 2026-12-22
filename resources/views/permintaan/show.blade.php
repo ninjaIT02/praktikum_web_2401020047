@@ -13,6 +13,7 @@
     </ul>
 
     @if (auth()->user()->isAdmin())
+        {{-- Form putusan hanya muncul saat status masih menunggu; status final dilarang diproses ulang --}}
         @if ($permintaan->isMenunggu())
             <h3>Putusan Admin</h3>
             <form method="POST" action="{{ route('permintaan.putusan', $permintaan) }}">
